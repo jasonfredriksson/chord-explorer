@@ -2,14 +2,15 @@ import { useMemo, useRef, useState } from "react";
 import CircleOfFifths from "./components/CircleOfFifths";
 import ChordPalette from "./components/ChordPalette";
 import ProgressionBuilder from "./components/ProgressionBuilder";
-import { getDiatonicChords, nextDegrees } from "./theory";
+import { getDiatonicChords, nextDegrees, MODES } from "./theory";
 import { playChord, playProgression } from "./audio";
 
 const PRESETS = [
   { label: "Pop (I–V–vi–IV)", degrees: [0, 4, 5, 3], mode: "major" },
   { label: "50s (I–vi–IV–V)", degrees: [0, 5, 3, 4], mode: "major" },
   { label: "Jazz (ii–V–I)", degrees: [1, 4, 0], mode: "major" },
-  { label: "Andalusian (i–VII–VI–v)", degrees: [0, 6, 5, 4], mode: "minor" },
+  { label: "Andalusian (i–♭VII–♭VI–v)", degrees: [0, 6, 5, 4], mode: "minor" },
+  { label: "Funk (i–IV, Dorian)", degrees: [0, 3, 0, 3], mode: "dorian" },
 ];
 
 export default function App() {
@@ -19,9 +20,13 @@ export default function App() {
   const [playingIndex, setPlayingIndex] = useState(-1);
   const [isPlaying, setIsPlaying] = useState(false);
   const [bpm, setBpm] = useState(90);
+  const [sevenths, setSevenths] = useState(false);
   const cancelRef = useRef(null);
 
-  const chords = useMemo(() => getDiatonicChords(tonic, mode), [tonic, mode]);
+  const chords = useMemo(
+    () => getDiatonicChords(tonic, mode, sevenths),
+    [tonic, mode, sevenths]
+  );
 
   const lastChord = progression[progression.length - 1];
   // The last chord may have been added from another key; find its role in the
@@ -60,7 +65,7 @@ export default function App() {
   };
 
   const loadPreset = (preset) => {
-    const presetChords = getDiatonicChords(tonic, preset.mode);
+    const presetChords = getDiatonicChords(tonic, preset.mode, sevenths);
     setMode(preset.mode);
     setProgression(preset.degrees.map((d) => presetChords[d]));
   };
@@ -87,9 +92,34 @@ export default function App() {
           </section>
 
           <section className="flex flex-col gap-4">
+            <div className="flex flex-wrap items-center gap-2">
+              {Object.entries(MODES).map(([key, m]) => (
+                <button
+                  key={key}
+                  onClick={() => setMode(key)}
+                  className={`rounded-full px-3 py-1 text-xs transition ${
+                    mode === key
+                      ? "bg-indigo-500 font-semibold text-white"
+                      : "border border-slate-700 text-slate-300 hover:border-indigo-400 hover:text-white"
+                  }`}
+                >
+                  {m.label}
+                </button>
+              ))}
+              <label className="ml-auto flex cursor-pointer items-center gap-2 text-xs text-slate-300">
+                <input
+                  type="checkbox"
+                  checked={sevenths}
+                  onChange={(e) => setSevenths(e.target.checked)}
+                  className="accent-indigo-500"
+                />
+                7th chords
+              </label>
+            </div>
+
             <div>
               <h2 className="mb-2 text-sm font-semibold uppercase tracking-wider text-slate-400">
-                Chords in {tonic} {mode}
+                Chords in {tonic} {MODES[mode].label}
               </h2>
               <ChordPalette
                 chords={chords}
@@ -126,6 +156,14 @@ export default function App() {
               onStop={stop}
               onClear={() => setProgression([])}
               onRemove={(i) => setProgression((p) => p.filter((_, j) => j !== i))}
+              onReorder={(from, to) =>
+                setProgression((p) => {
+                  const next = [...p];
+                  const [moved] = next.splice(from, 1);
+                  next.splice(to, 0, moved);
+                  return next;
+                })
+              }
             />
           </section>
         </div>

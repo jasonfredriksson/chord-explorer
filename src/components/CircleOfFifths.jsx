@@ -1,4 +1,4 @@
-import { CIRCLE } from "../theory";
+import { CIRCLE, MODES, notePc, parentMajorPc } from "../theory";
 
 const CX = 200;
 const CY = 200;
@@ -17,9 +17,14 @@ function wedgePath(rInner, rOuter, startAngle, endAngle) {
 }
 
 export default function CircleOfFifths({ tonic, mode, onSelect }) {
-  const selectedIdx = CIRCLE.findIndex((s) =>
-    mode === "major" ? s.major === tonic : s.minor === tonic
-  );
+  const isRing = mode === "major" || mode === "minor";
+  const selectedIdx = isRing
+    ? CIRCLE.findIndex((s) => (mode === "major" ? s.major === tonic : s.minor === tonic))
+    : -1;
+  // For other modes, highlight the parent major key that lends its notes.
+  const parentIdx = isRing
+    ? -1
+    : CIRCLE.findIndex((s) => notePc(s.major) === parentMajorPc(tonic, mode));
 
   // Neighbors on the circle share 6 of 7 notes; the relative key shares all 7.
   const isNeighbor = (i) =>
@@ -32,7 +37,9 @@ export default function CircleOfFifths({ tonic, mode, onSelect }) {
       const label = isOuter ? slot.major : slot.minor + "m";
       const key = isOuter ? slot.major : slot.minor;
       const selected = selectedIdx === i && mode === ringMode;
-      const relative = selectedIdx === i && mode !== ringMode;
+      const relative =
+        (selectedIdx === i && isRing && mode !== ringMode) ||
+        (parentIdx === i && ringMode === "major");
       const neighbor = isNeighbor(i) && mode === ringMode;
       const start = i * 30 - 15;
       const end = start + 30;
@@ -81,10 +88,10 @@ export default function CircleOfFifths({ tonic, mode, onSelect }) {
         {mode === "minor" ? "m" : ""}
       </text>
       <text x={CX} y={CY + 14} textAnchor="middle" className="fill-slate-400 text-[12px]">
-        {mode} key
+        {MODES[mode].label}
       </text>
       <text x={CX} y={CY + 34} textAnchor="middle" className="fill-slate-500 text-[10px]">
-        neighbors share 6 of 7 notes
+        {isRing ? "neighbors share 6 of 7 notes" : "borrows the highlighted major key's notes"}
       </text>
     </svg>
   );

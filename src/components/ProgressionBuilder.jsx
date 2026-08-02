@@ -1,3 +1,5 @@
+import { useRef, useState } from "react";
+
 export default function ProgressionBuilder({
   progression,
   playingIndex,
@@ -8,7 +10,10 @@ export default function ProgressionBuilder({
   onStop,
   onClear,
   onRemove,
+  onReorder,
 }) {
+  const dragFrom = useRef(null);
+  const [dragOverIndex, setDragOverIndex] = useState(null);
   return (
     <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4">
       <div className="mb-3 flex flex-wrap items-center gap-3">
@@ -46,7 +51,8 @@ export default function ProgressionBuilder({
 
       {progression.length === 0 ? (
         <p className="py-6 text-center text-sm text-slate-500">
-          Click chords above to build a progression — highlighted chords are the natural next steps.
+          Click chords above to build a progression — highlighted chords are the natural next
+          steps. Drag chords to reorder them.
         </p>
       ) : (
         <div className="flex flex-wrap items-center gap-2">
@@ -54,12 +60,32 @@ export default function ProgressionBuilder({
             <div key={i} className="flex items-center gap-2">
               {i > 0 && <span className="text-slate-600">→</span>}
               <button
+                draggable
+                onDragStart={() => (dragFrom.current = i)}
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setDragOverIndex(i);
+                }}
+                onDragLeave={() => setDragOverIndex(null)}
+                onDrop={() => {
+                  if (dragFrom.current !== null && dragFrom.current !== i) {
+                    onReorder(dragFrom.current, i);
+                  }
+                  dragFrom.current = null;
+                  setDragOverIndex(null);
+                }}
+                onDragEnd={() => {
+                  dragFrom.current = null;
+                  setDragOverIndex(null);
+                }}
                 onClick={() => onRemove(i)}
-                title="Click to remove"
-                className={`group relative rounded-xl border px-4 py-2 transition ${
+                title="Drag to reorder · click to remove"
+                className={`group relative cursor-grab rounded-xl border px-4 py-2 transition active:cursor-grabbing ${
                   playingIndex === i
                     ? "border-indigo-400 bg-indigo-500/30 shadow-lg shadow-indigo-500/30"
-                    : "border-slate-700 bg-slate-800"
+                    : dragOverIndex === i
+                      ? "border-indigo-400 bg-slate-800 ring-2 ring-indigo-400/50"
+                      : "border-slate-700 bg-slate-800"
                 }`}
               >
                 <div className="text-xs text-slate-400">{chord.roman}</div>
