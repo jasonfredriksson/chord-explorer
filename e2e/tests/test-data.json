@@ -1,0 +1,79 @@
+{
+  "app": {
+    "title": "Chord Explorer",
+    "heading": "Chord Explorer",
+    "defaultTonic": "C",
+    "defaultModeLabel": "Major (Ionian)",
+    "defaultChordsHeading": "Chords in C Major (Ionian)",
+    "defaultChords": ["C", "Dm", "Em", "F", "G", "Am", "Bdim"]
+  },
+  "keys": {
+    "c_major": {
+      "tonic": "C",
+      "ring": "major",
+      "label": "C",
+      "modeLabel": "Major (Ionian)",
+      "chordsHeading": "Chords in C Major (Ionian)",
+      "chords": ["C", "Dm", "Em", "F", "G", "Am", "Bdim"]
+    },
+    "g_major": {
+      "tonic": "G",
+      "ring": "major",
+      "label": "G",
+      "modeLabel": "Major (Ionian)",
+      "chordsHeading": "Chords in G Major (Ionian)",
+      "chords": ["G", "Am", "Bm", "C", "D", "Em", "F#dim"]
+    },
+    "f_major": {
+      "tonic": "F",
+      "ring": "major",
+      "label": "F",
+      "modeLabel": "Major (Ionian)",
+      "chordsHeading": "Chords in F Major (Ionian)",
+      "chords": ["F", "Gm", "Am", "Bb", "C", "Dm", "Edim"]
+    },
+    "a_minor": {
+      "tonic": "A",
+      "ring": "minor",
+      "label": "Am",
+      "modeLabel": "Minor (Aeolian)",
+      "chordsHeading": "Chords in A Minor (Aeolian)",
+      "chords": ["Am", "Bdim", "C", "Dm", "Em", "F", "G"]
+    },
+    "e_minor": {
+      "tonic": "E",
+      "ring": "minor",
+      "label": "Em",
+      "modeLabel": "Minor (Aeolian)",
+      "chordsHeading": "Chords in E Minor (Aeolian)",
+      "chords": ["Em", "F#dim", "G", "Am", "Bm", "C", "D"]
+    }
+  },
+  "modes": {
+    "dorian": {
+      "id": "dorian",
+      "label": "Dorian",
+      "chordsHeading": "Chords in C Dorian",
+      "chords": ["Cm", "Dm", "Eb", "F", "Gm", "Adim", "Bb"]
+    },
+    "mixolydian": {
+      "id": "mixolydian",
+      "label": "Mixolydian",
+      "chordsHeading": "Chords in C Mixolydian",
+      "chords": ["C", "Dm", "Edim", "F", "Gm", "Am", "Bb"]
+    },
+    "minor": {
+      "id": "minor",
+      "label": "Minor (Aeolian)",
+      "chordsHeading": "Chords in C Minor (Aeolian)",
+      "chords": ["Cm", "Ddim", "Eb", "Fm", "Gm", "Ab", "Bb"]
+    }
+  },
+  "progression": {
+    "emptyMessage": "Click chords above to build a progression",
+    "firstChord": "C",
+    "secondChord": "G",
+    "popPresetTestId": "preset-0-4-5-3-major",
+    "popChords": ["C", "G", "Am", "F"]
+  }
+}

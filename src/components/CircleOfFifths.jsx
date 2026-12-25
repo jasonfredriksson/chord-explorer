@@ -55,6 +55,7 @@ export default function CircleOfFifths({ tonic, mode, onSelect }) {
       return (
         <g
           key={ringMode + key}
+          data-testid={`circle-key-${ringMode}-${key}`}
           onClick={() => onSelect(key, ringMode)}
           className="cursor-pointer group"
         >
@@ -79,15 +80,31 @@ export default function CircleOfFifths({ tonic, mode, onSelect }) {
     });
 
   return (
-    <svg viewBox="0 0 400 400" className="w-full max-w-105 select-none">
+    <svg
+      viewBox="0 0 400 400"
+      className="w-full max-w-105 select-none"
+      data-testid="circle-of-fifths"
+    >
       {ring("major")}
       {ring("minor")}
       <circle cx={CX} cy={CY} r="76" className="fill-slate-900" />
-      <text x={CX} y={CY - 12} textAnchor="middle" className="fill-white text-[22px] font-bold">
+      <text
+        x={CX}
+        y={CY - 12}
+        textAnchor="middle"
+        className="fill-white text-[22px] font-bold"
+        data-testid="circle-center-tonic"
+      >
         {tonic}
         {mode === "minor" ? "m" : ""}
       </text>
-      <text x={CX} y={CY + 14} textAnchor="middle" className="fill-slate-400 text-[12px]">
+      <text
+        x={CX}
+        y={CY + 14}
+        textAnchor="middle"
+        className="fill-slate-400 text-[12px]"
+        data-testid="circle-center-mode"
+      >
         {MODES[mode].label}
       </text>
       <text x={CX} y={CY + 34} textAnchor="middle" className="fill-slate-500 text-[10px]">

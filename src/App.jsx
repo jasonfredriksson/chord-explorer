@@ -74,7 +74,7 @@ export default function App() {
     <div className="min-h-screen bg-slate-950 text-slate-200">
       <div className="mx-auto max-w-6xl px-4 py-8">
         <header className="mb-8">
-          <h1 className="text-3xl font-bold text-white">
+          <h1 className="text-3xl font-bold text-white" data-testid="app-heading">
             Chord <span className="text-indigo-400">Explorer</span>
           </h1>
           <p className="mt-1 text-sm text-slate-400">
@@ -96,6 +96,7 @@ export default function App() {
               {Object.entries(MODES).map(([key, m]) => (
                 <button
                   key={key}
+                  data-testid={`mode-${key}`}
                   onClick={() => setMode(key)}
                   className={`rounded-full px-3 py-1 text-xs transition ${
                     mode === key
@@ -109,6 +110,7 @@ export default function App() {
               <label className="ml-auto flex cursor-pointer items-center gap-2 text-xs text-slate-300">
                 <input
                   type="checkbox"
+                  data-testid="sevenths-toggle"
                   checked={sevenths}
                   onChange={(e) => setSevenths(e.target.checked)}
                   className="accent-indigo-500"
@@ -118,7 +120,10 @@ export default function App() {
             </div>
 
             <div>
-              <h2 className="mb-2 text-sm font-semibold uppercase tracking-wider text-slate-400">
+              <h2
+                className="mb-2 text-sm font-semibold uppercase tracking-wider text-slate-400"
+                data-testid="chords-heading"
+              >
                 Chords in {tonic} {MODES[mode].label}
               </h2>
               <ChordPalette
@@ -138,6 +143,7 @@ export default function App() {
               {PRESETS.map((p) => (
                 <button
                   key={p.label}
+                  data-testid={`preset-${p.degrees.join("-")}-${p.mode}`}
                   onClick={() => loadPreset(p)}
                   className="rounded-full border border-slate-700 px-3 py-1 text-xs text-slate-300 transition hover:border-indigo-400 hover:text-white"
                 >
