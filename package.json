@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:unit": "vitest run",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "react": "^18.3.1",
@@ -14,9 +16,14 @@
     "tone": "^15.0.4"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/vite": "^4.0.0",
+    "@types/node": "^22.20.8",
     "@vitejs/plugin-react": "^4.3.4",
+    "playwright-self-healing": "^1.0.0",
     "tailwindcss": "^4.0.0",
-    "vite": "^6.0.5"
+    "typescript": "^5.9.3",
+    "vite": "^6.0.5",
+    "vitest": "^3.2.4"
   }
 }

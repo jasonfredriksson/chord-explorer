@@ -15,7 +15,10 @@ export default function ProgressionBuilder({
   const dragFrom = useRef(null);
   const [dragOverIndex, setDragOverIndex] = useState(null);
   return (
-    <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4">
+    <div
+      className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4"
+      data-testid="progression-builder"
+    >
       <div className="mb-3 flex flex-wrap items-center gap-3">
         <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-400">
           Your progression
@@ -33,6 +36,7 @@ export default function ProgressionBuilder({
             />
           </label>
           <button
+            data-testid="play-progression"
             onClick={isPlaying ? onStop : onPlay}
             disabled={progression.length === 0}
             className="rounded-lg bg-indigo-500 px-4 py-1.5 text-sm font-semibold text-white transition hover:bg-indigo-400 disabled:opacity-40"
@@ -40,6 +44,7 @@ export default function ProgressionBuilder({
             {isPlaying ? "■ Stop" : "▶ Play"}
           </button>
           <button
+            data-testid="clear-progression"
             onClick={onClear}
             disabled={progression.length === 0}
             className="rounded-lg border border-slate-700 px-3 py-1.5 text-sm text-slate-300 transition hover:border-slate-500 disabled:opacity-40"
@@ -50,7 +55,10 @@ export default function ProgressionBuilder({
       </div>
 
       {progression.length === 0 ? (
-        <p className="py-6 text-center text-sm text-slate-500">
+        <p
+          className="py-6 text-center text-sm text-slate-500"
+          data-testid="progression-empty"
+        >
           Click chords above to build a progression — highlighted chords are the natural next
           steps. Drag chords to reorder them.
         </p>
@@ -61,6 +69,7 @@ export default function ProgressionBuilder({
               {i > 0 && <span className="text-slate-600">→</span>}
               <button
                 draggable
+                data-testid={`progression-chord-${i}`}
                 onDragStart={() => (dragFrom.current = i)}
                 onDragOver={(e) => {
                   e.preventDefault();

@@ -15,6 +15,8 @@ export default function ChordPalette({ chords, mode, suggestedDegrees, onChordCl
         return (
           <button
             key={chord.degree}
+            data-testid={`chord-card-${chord.degree}`}
+            data-suggested={suggested ? "true" : "false"}
             onClick={() => onChordClick(chord)}
             className={`rounded-xl border p-3 text-left transition-all hover:scale-105 hover:border-indigo-400 active:scale-95 ${
               suggested
