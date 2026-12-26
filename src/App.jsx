@@ -13,6 +13,11 @@ const PRESETS = [
   { label: "Funk (i–IV, Dorian)", degrees: [0, 3, 0, 3], mode: "dorian" },
 ];
 
+const pillIdle =
+  "min-h-11 rounded-full border border-slate-600 px-3.5 py-2 text-xs text-slate-200 transition hover:border-indigo-400 hover:text-white";
+const pillActive =
+  "min-h-11 rounded-full bg-indigo-500 px-3.5 py-2 text-xs font-semibold text-white";
+
 export default function App() {
   const [tonic, setTonic] = useState("C");
   const [mode, setMode] = useState("major");
@@ -47,7 +52,7 @@ export default function App() {
 
   const addChord = (chord) => {
     playChord(chord.midi);
-    setProgression((p) => [...p, chord]);
+    setProgression((p) => [...p, { ...chord, tonic, mode }]);
   };
 
   const play = async () => {
@@ -67,7 +72,20 @@ export default function App() {
   const loadPreset = (preset) => {
     const presetChords = getDiatonicChords(tonic, preset.mode, sevenths);
     setMode(preset.mode);
-    setProgression(preset.degrees.map((d) => presetChords[d]));
+    setProgression(
+      preset.degrees.map((d) => ({ ...presetChords[d], tonic, mode: preset.mode }))
+    );
+  };
+
+  const toggleSevenths = (checked) => {
+    setSevenths(checked);
+    setProgression((prev) =>
+      prev.map((chord) => {
+        if (chord.degree == null || !chord.tonic || !chord.mode) return chord;
+        const rebuilt = getDiatonicChords(chord.tonic, chord.mode, checked)[chord.degree];
+        return rebuilt ? { ...rebuilt, tonic: chord.tonic, mode: chord.mode } : chord;
+      })
+    );
   };
 
   return (
@@ -82,38 +100,36 @@ export default function App() {
           </p>
         </header>
 
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,420px)_1fr]">
-          <section className="flex flex-col items-center">
+        <main className="grid gap-8 lg:grid-cols-[minmax(0,420px)_1fr]">
+          <section className="flex flex-col items-center" aria-label="Key selection">
             <CircleOfFifths tonic={tonic} mode={mode} onSelect={selectKey} />
-            <p className="mt-2 max-w-sm text-center text-xs text-slate-500">
+            <p className="mt-2 max-w-sm text-center text-xs text-slate-400">
               Each step clockwise adds one sharp; counter-clockwise adds one flat. The inner ring
               shows each key's relative minor — same notes, different home base.
             </p>
           </section>
 
-          <section className="flex flex-col gap-4">
+          <section className="flex flex-col gap-4" aria-label="Chord workspace">
             <div className="flex flex-wrap items-center gap-2">
               {Object.entries(MODES).map(([key, m]) => (
                 <button
                   key={key}
+                  type="button"
                   data-testid={`mode-${key}`}
+                  aria-pressed={mode === key}
                   onClick={() => setMode(key)}
-                  className={`rounded-full px-3 py-1 text-xs transition ${
-                    mode === key
-                      ? "bg-indigo-500 font-semibold text-white"
-                      : "border border-slate-700 text-slate-300 hover:border-indigo-400 hover:text-white"
-                  }`}
+                  className={mode === key ? pillActive : pillIdle}
                 >
                   {m.label}
                 </button>
               ))}
-              <label className="ml-auto flex cursor-pointer items-center gap-2 text-xs text-slate-300">
+              <label className="ml-auto flex min-h-11 cursor-pointer items-center gap-2 text-xs text-slate-200">
                 <input
                   type="checkbox"
                   data-testid="sevenths-toggle"
                   checked={sevenths}
-                  onChange={(e) => setSevenths(e.target.checked)}
-                  className="accent-indigo-500"
+                  onChange={(e) => toggleSevenths(e.target.checked)}
+                  className="h-4 w-4 accent-indigo-500"
                 />
                 7th chords
               </label>
@@ -121,7 +137,7 @@ export default function App() {
 
             <div>
               <h2
-                className="mb-2 text-sm font-semibold uppercase tracking-wider text-slate-400"
+                className="mb-2 text-sm font-semibold uppercase tracking-wider text-slate-300"
                 data-testid="chords-heading"
               >
                 Chords in {tonic} {MODES[mode].label}
@@ -132,24 +148,36 @@ export default function App() {
                 suggestedDegrees={suggestedDegrees}
                 onChordClick={addChord}
               />
-              <p className="mt-2 text-xs text-slate-500">
-                <span className="text-emerald-400">Tonic</span> = home ·{" "}
-                <span className="text-amber-400">Subdominant</span> = moving away ·{" "}
-                <span className="text-rose-400">Dominant</span> = tension, wants to resolve home
+              <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-400">
+                <span>
+                  <span className="text-emerald-300">Tonic</span> = home
+                </span>
+                <span>
+                  <span className="text-amber-300">Subdominant</span> = moving away
+                </span>
+                <span>
+                  <span className="text-rose-300">Dominant</span> = tension, wants to resolve home
+                </span>
               </p>
             </div>
 
-            <div className="flex flex-wrap gap-2">
-              {PRESETS.map((p) => (
-                <button
-                  key={p.label}
-                  data-testid={`preset-${p.degrees.join("-")}-${p.mode}`}
-                  onClick={() => loadPreset(p)}
-                  className="rounded-full border border-slate-700 px-3 py-1 text-xs text-slate-300 transition hover:border-indigo-400 hover:text-white"
-                >
-                  {p.label}
-                </button>
-              ))}
+            <div>
+              <h2 className="mb-2 text-sm font-semibold uppercase tracking-wider text-slate-300">
+                Presets
+              </h2>
+              <div className="flex flex-wrap gap-2">
+                {PRESETS.map((p) => (
+                  <button
+                    key={p.label}
+                    type="button"
+                    data-testid={`preset-${p.degrees.join("-")}-${p.mode}`}
+                    onClick={() => loadPreset(p)}
+                    className={pillIdle}
+                  >
+                    {p.label}
+                  </button>
+                ))}
+              </div>
             </div>
 
             <ProgressionBuilder
@@ -172,7 +200,7 @@ export default function App() {
               }
             />
           </section>
-        </div>
+        </main>
       </div>
     </div>
   );

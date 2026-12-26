@@ -1,1 +1,23 @@
 @import "tailwindcss";
+
+@layer base {
+  :focus-visible {
+    outline: 2px solid #a5b4fc;
+    outline-offset: 2px;
+  }
+
+  /* SVG <g> focus outlines are rectangular bounding boxes; wedges use stroke instead. */
+  [data-testid^="circle-key-"]:focus,
+  [data-testid^="circle-key-"]:focus-visible {
+    outline: none;
+  }
+
+  [data-testid^="circle-key-"]:focus-visible path {
+    stroke: #c7d2fe;
+    stroke-width: 3px;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+}
