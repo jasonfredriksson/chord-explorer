@@ -13,7 +13,7 @@ test.describe("Audio playback", () => {
       window.__oscillatorStarts = 0;
       const original = OscillatorNode.prototype.start;
       OscillatorNode.prototype.start = function (...args) {
-        window.__oscillatorStarts += 1;
+        window.__oscillatorStarts = (window.__oscillatorStarts ?? 0) + 1;
         return original.apply(this, args);
       };
     });

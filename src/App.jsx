@@ -115,7 +115,13 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-200">
-      <div className="mx-auto max-w-6xl px-4 py-8">
+      <a
+        href="#chord-workspace"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-30 focus:rounded-lg focus:bg-indigo-500 focus:px-3 focus:py-2 focus:text-sm focus:text-white"
+      >
+        Skip to chord workspace
+      </a>
+      <div className="mx-auto max-w-6xl px-4 py-8 max-lg:pb-56">
         <header className="mb-8">
           <h1 className="text-3xl font-bold text-white" data-testid="app-heading">
             Chord <span className="text-indigo-400">Explorer</span>
@@ -134,7 +140,7 @@ export default function App() {
             </p>
           </section>
 
-          <section className="flex flex-col gap-4" aria-label="Chord workspace">
+          <section id="chord-workspace" className="flex flex-col gap-4" aria-label="Chord workspace">
             <div className="flex flex-wrap items-center gap-2">
               {Object.entries(MODES).map(([key, m]) => (
                 <button
