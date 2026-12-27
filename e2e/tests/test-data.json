@@ -7,6 +7,9 @@
     "defaultChordsHeading": "Chords in C Major (Ionian)",
     "defaultChords": ["C", "Dm", "Em", "F", "G", "Am", "Bdim"]
   },
+  "build": {
+    "commitPattern": "^[0-9a-f]{7}$|^dev$"
+  },
   "keys": {
     "c_major": {
       "tonic": "C",

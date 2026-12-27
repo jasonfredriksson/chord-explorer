@@ -41,6 +41,10 @@ export class CircleOfFifthsPage extends BasePage {
     return this.page.getByTestId("app-heading");
   }
 
+  get buildCommit(): Locator {
+    return this.page.getByTestId("build-commit");
+  }
+
   majorWedges(): Locator {
     return this.page.locator('[data-testid^="circle-key-major-"]');
   }

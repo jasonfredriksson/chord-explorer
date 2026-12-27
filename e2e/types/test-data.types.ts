@@ -23,6 +23,9 @@ export interface TestData {
     defaultChordsHeading: string;
     defaultChords: string[];
   };
+  build: {
+    commitPattern: string;
+  };
   keys: {
     c_major: KeyCase;
     g_major: KeyCase;

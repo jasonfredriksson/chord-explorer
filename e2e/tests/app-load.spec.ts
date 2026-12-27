@@ -27,6 +27,7 @@ test.describe("App load", () => {
       await expect(progression.emptyMessage).toContainText(testData.progression.emptyMessage);
       await expect(progression.playButtonLocator).toBeDisabled();
       await expect(progression.clearButtonLocator).toBeDisabled();
+      await expect(circle.buildCommit).toHaveText(new RegExp(testData.build.commitPattern));
     });
 
     await test.step("Confirm the circle has twelve major and twelve minor wedges", async () => {

@@ -201,6 +201,13 @@ export default function App() {
             />
           </section>
         </main>
+
+        <footer className="mt-10 border-t border-slate-800 pt-4 text-xs text-slate-400">
+          Build{" "}
+          <span data-testid="build-commit" className="font-mono text-slate-300">
+            {__BUILD_SHORT_COMMIT__}
+          </span>
+        </footer>
       </div>
     </div>
   );
