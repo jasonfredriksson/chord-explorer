@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const DRAG_THRESHOLD = 8;
 
@@ -17,8 +17,16 @@ export default function ProgressionBuilder({
   const dragFrom = useRef(null);
   const pointerDrag = useRef(null);
   const skipClick = useRef(false);
+  const chipRefs = useRef([]);
+  const pendingFocus = useRef(null);
   const [dragOverIndex, setDragOverIndex] = useState(null);
   const playingChord = playingIndex >= 0 ? progression[playingIndex] : null;
+
+  useEffect(() => {
+    if (pendingFocus.current == null) return;
+    chipRefs.current[pendingFocus.current]?.focus();
+    pendingFocus.current = null;
+  }, [progression]);
 
   const finishReorder = (to) => {
     if (dragFrom.current !== null && dragFrom.current !== to) {
@@ -30,7 +38,7 @@ export default function ProgressionBuilder({
 
   return (
     <div
-      className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-20 max-lg:max-h-[46vh] max-lg:overflow-y-auto max-lg:rounded-none max-lg:border-x-0 max-lg:border-b-0 max-lg:pb-[max(1rem,env(safe-area-inset-bottom))]"
+      className="rounded-2xl border border-slate-800 bg-slate-900 p-4 max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-20 max-lg:max-h-[46vh] max-lg:overflow-y-auto max-lg:rounded-none max-lg:border-x-0 max-lg:border-b-0 max-lg:bg-slate-950 max-lg:pb-[max(1rem,env(safe-area-inset-bottom))]"
       data-testid="progression-builder"
     >
       <div className="mb-3 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
@@ -84,16 +92,22 @@ export default function ProgressionBuilder({
           className="py-6 text-center text-sm text-slate-400"
           data-testid="progression-empty"
         >
-          Click chords above to build a progression — highlighted chords are the natural next
-          steps. Drag chords to reorder them.
+          <span className="lg:hidden">Tap chords above to add them here.</span>
+          <span className="hidden lg:inline">
+            Click chords above to build a progression — highlighted chords are the natural next
+            steps. Drag chords to reorder them.
+          </span>
         </p>
       ) : (
         <div className="flex flex-wrap items-center gap-2">
           {progression.map((chord, i) => (
-            <div key={`${chord.name}-${i}`} className="flex items-center gap-2">
+            <div key={i} className="flex items-center gap-2">
               <button
                 type="button"
                 draggable
+                ref={(node) => {
+                  chipRefs.current[i] = node;
+                }}
                 data-testid={`progression-chord-${i}`}
                 aria-label={`${chord.name}, ${chord.roman}. Click to remove. Use Left and Right arrows to reorder.`}
                 onDragStart={() => (dragFrom.current = i)}
@@ -156,9 +170,11 @@ export default function ProgressionBuilder({
                 onKeyDown={(e) => {
                   if (e.key === "ArrowLeft" && i > 0) {
                     e.preventDefault();
+                    pendingFocus.current = i - 1;
                     onReorder(i, i - 1);
                   } else if (e.key === "ArrowRight" && i < progression.length - 1) {
                     e.preventDefault();
+                    pendingFocus.current = i + 1;
                     onReorder(i, i + 1);
                   }
                 }}
