@@ -1,9 +1,9 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import CircleOfFifths from "./components/CircleOfFifths";
 import ChordPalette from "./components/ChordPalette";
 import ProgressionBuilder from "./components/ProgressionBuilder";
 import { getDiatonicChords, nextDegrees, MODES } from "./theory";
-import { playChord, playProgression } from "./audio";
+import { playChord, playProgression, stopAudio } from "./audio";
 
 const PRESETS = [
   { label: "Pop (I–V–vi–IV)", degrees: [0, 4, 5, 3], mode: "major" },
@@ -27,6 +27,9 @@ export default function App() {
   const [bpm, setBpm] = useState(90);
   const [sevenths, setSevenths] = useState(false);
   const cancelRef = useRef(null);
+  const playingRef = useRef(false);
+
+  useEffect(() => () => stopAudio(), []);
 
   const chords = useMemo(
     () => getDiatonicChords(tonic, mode, sevenths),
@@ -50,26 +53,47 @@ export default function App() {
     setMode(newMode);
   };
 
+  const haltPlayback = () => {
+    stopAudio();
+    cancelRef.current = null;
+    playingRef.current = false;
+    setIsPlaying(false);
+    setPlayingIndex(-1);
+  };
+
   const addChord = (chord) => {
+    if (playingRef.current) haltPlayback();
     playChord(chord.midi);
     setProgression((p) => [...p, { ...chord, tonic, mode }]);
   };
 
   const play = async () => {
+    playingRef.current = true;
     setIsPlaying(true);
-    cancelRef.current = await playProgression(progression, bpm, (i) => {
-      setPlayingIndex(i);
-      if (i === -1) setIsPlaying(false);
-    });
+    try {
+      const cancel = await playProgression(progression, bpm, (i) => {
+        setPlayingIndex(i);
+        if (i === -1) {
+          playingRef.current = false;
+          setIsPlaying(false);
+        }
+      });
+      if (!playingRef.current) {
+        cancel();
+        return;
+      }
+      cancelRef.current = cancel;
+    } catch {
+      haltPlayback();
+    }
   };
 
   const stop = () => {
-    cancelRef.current?.();
-    setIsPlaying(false);
-    setPlayingIndex(-1);
+    haltPlayback();
   };
 
   const loadPreset = (preset) => {
+    haltPlayback();
     const presetChords = getDiatonicChords(tonic, preset.mode, sevenths);
     setMode(preset.mode);
     setProgression(
@@ -78,6 +102,7 @@ export default function App() {
   };
 
   const toggleSevenths = (checked) => {
+    haltPlayback();
     setSevenths(checked);
     setProgression((prev) =>
       prev.map((chord) => {
@@ -188,16 +213,23 @@ export default function App() {
               onBpmChange={setBpm}
               onPlay={play}
               onStop={stop}
-              onClear={() => setProgression([])}
-              onRemove={(i) => setProgression((p) => p.filter((_, j) => j !== i))}
-              onReorder={(from, to) =>
+              onClear={() => {
+                haltPlayback();
+                setProgression([]);
+              }}
+              onRemove={(i) => {
+                haltPlayback();
+                setProgression((p) => p.filter((_, j) => j !== i));
+              }}
+              onReorder={(from, to) => {
+                haltPlayback();
                 setProgression((p) => {
                   const next = [...p];
                   const [moved] = next.splice(from, 1);
                   next.splice(to, 0, moved);
                   return next;
-                })
-              }
+                });
+              }}
             />
           </section>
         </main>

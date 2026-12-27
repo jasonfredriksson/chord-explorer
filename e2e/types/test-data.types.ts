@@ -14,6 +14,12 @@ export interface ModeCase {
   chords: string[];
 }
 
+declare global {
+  interface Window {
+    __oscillatorStarts?: number;
+  }
+}
+
 export interface TestData {
   app: {
     title: string;

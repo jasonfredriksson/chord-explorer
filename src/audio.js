@@ -2,6 +2,33 @@ import * as Tone from "tone";
 import { midiToNoteName } from "./theory";
 
 let synth = null;
+let playbackId = 0;
+let timeouts = [];
+
+export function chordStepSeconds(bpm) {
+  return (60 / bpm) * 2;
+}
+
+export function chordHoldSeconds(bpm) {
+  return (60 / bpm) * 1.9;
+}
+
+function clearTimeouts() {
+  timeouts.forEach(clearTimeout);
+  timeouts = [];
+}
+
+function disposeSynth() {
+  if (!synth) return;
+  try {
+    synth.releaseAll();
+    synth.disconnect();
+    synth.dispose();
+  } catch {
+    // A previous stop may already have disposed this synth.
+  }
+  synth = null;
+}
 
 async function getSynth() {
   await Tone.start();
@@ -15,8 +42,17 @@ async function getSynth() {
   return synth;
 }
 
+/** Immediately silences current and already-scheduled notes. */
+export function stopAudio() {
+  playbackId += 1;
+  clearTimeouts();
+  disposeSynth();
+}
+
 export async function playChord(midiNotes, duration = 0.8) {
+  const id = playbackId;
   const s = await getSynth();
+  if (id !== playbackId || !synth) return;
   s.triggerAttackRelease(midiNotes.map(midiToNoteName), duration);
 }
 
@@ -25,24 +61,37 @@ export async function playChord(midiNotes, duration = 0.8) {
  * and onStep(-1) when finished. Returns a cancel function.
  */
 export async function playProgression(chords, bpm, onStep) {
+  const id = ++playbackId;
+  clearTimeouts();
+  disposeSynth();
+
   const s = await getSynth();
-  const beat = 60 / bpm;
-  const dur = beat * 1.9;
+  if (id !== playbackId) {
+    return () => {};
+  }
+
+  const step = chordStepSeconds(bpm);
+  const dur = chordHoldSeconds(bpm);
   const now = Tone.now() + 0.05;
-  const timeouts = [];
 
   chords.forEach((chord, i) => {
-    const t = now + i * beat * 2;
+    const t = now + i * step;
     s.triggerAttackRelease(chord.midi.map(midiToNoteName), dur, t);
-    timeouts.push(setTimeout(() => onStep(i), (t - Tone.now()) * 1000));
+    timeouts.push(
+      setTimeout(() => {
+        if (id === playbackId) onStep(i);
+      }, Math.max(0, (t - Tone.now()) * 1000))
+    );
   });
   timeouts.push(
-    setTimeout(() => onStep(-1), (now + chords.length * beat * 2 - Tone.now()) * 1000)
+    setTimeout(() => {
+      if (id === playbackId) onStep(-1);
+    }, Math.max(0, (now + chords.length * step - Tone.now()) * 1000))
   );
 
   return () => {
-    timeouts.forEach(clearTimeout);
-    s.releaseAll();
+    if (id !== playbackId) return;
+    stopAudio();
     onStep(-1);
   };
 }
