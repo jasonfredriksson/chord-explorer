@@ -1,9 +1,9 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import CircleOfFifths from "./components/CircleOfFifths";
 import ChordPalette from "./components/ChordPalette";
 import ProgressionBuilder from "./components/ProgressionBuilder";
 import { getDiatonicChords, nextDegrees, MODES } from "./theory";
-import { playChord, playProgression } from "./audio";
+import { playChord, playProgression, stopAudio } from "./audio";
 
 const PRESETS = [
   { label: "Pop (I–V–vi–IV)", degrees: [0, 4, 5, 3], mode: "major" },
@@ -27,6 +27,9 @@ export default function App() {
   const [bpm, setBpm] = useState(90);
   const [sevenths, setSevenths] = useState(false);
   const cancelRef = useRef(null);
+  const playingRef = useRef(false);
+
+  useEffect(() => () => stopAudio(), []);
 
   const chords = useMemo(
     () => getDiatonicChords(tonic, mode, sevenths),
@@ -50,26 +53,47 @@ export default function App() {
     setMode(newMode);
   };
 
+  const haltPlayback = () => {
+    stopAudio();
+    cancelRef.current = null;
+    playingRef.current = false;
+    setIsPlaying(false);
+    setPlayingIndex(-1);
+  };
+
   const addChord = (chord) => {
+    if (playingRef.current) haltPlayback();
     playChord(chord.midi);
     setProgression((p) => [...p, { ...chord, tonic, mode }]);
   };
 
   const play = async () => {
+    playingRef.current = true;
     setIsPlaying(true);
-    cancelRef.current = await playProgression(progression, bpm, (i) => {
-      setPlayingIndex(i);
-      if (i === -1) setIsPlaying(false);
-    });
+    try {
+      const cancel = await playProgression(progression, bpm, (i) => {
+        setPlayingIndex(i);
+        if (i === -1) {
+          playingRef.current = false;
+          setIsPlaying(false);
+        }
+      });
+      if (!playingRef.current) {
+        cancel();
+        return;
+      }
+      cancelRef.current = cancel;
+    } catch {
+      haltPlayback();
+    }
   };
 
   const stop = () => {
-    cancelRef.current?.();
-    setIsPlaying(false);
-    setPlayingIndex(-1);
+    haltPlayback();
   };
 
   const loadPreset = (preset) => {
+    haltPlayback();
     const presetChords = getDiatonicChords(tonic, preset.mode, sevenths);
     setMode(preset.mode);
     setProgression(
@@ -78,6 +102,7 @@ export default function App() {
   };
 
   const toggleSevenths = (checked) => {
+    haltPlayback();
     setSevenths(checked);
     setProgression((prev) =>
       prev.map((chord) => {
@@ -90,7 +115,13 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-200">
-      <div className="mx-auto max-w-6xl px-4 py-8">
+      <a
+        href="#chord-workspace"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-30 focus:rounded-lg focus:bg-indigo-500 focus:px-3 focus:py-2 focus:text-sm focus:text-white"
+      >
+        Skip to chord workspace
+      </a>
+      <div className="mx-auto max-w-6xl px-4 py-8 max-lg:pb-56">
         <header className="mb-8">
           <h1 className="text-3xl font-bold text-white" data-testid="app-heading">
             Chord <span className="text-indigo-400">Explorer</span>
@@ -109,7 +140,7 @@ export default function App() {
             </p>
           </section>
 
-          <section className="flex flex-col gap-4" aria-label="Chord workspace">
+          <section id="chord-workspace" className="flex flex-col gap-4" aria-label="Chord workspace">
             <div className="flex flex-wrap items-center gap-2">
               {Object.entries(MODES).map(([key, m]) => (
                 <button
@@ -188,19 +219,33 @@ export default function App() {
               onBpmChange={setBpm}
               onPlay={play}
               onStop={stop}
-              onClear={() => setProgression([])}
-              onRemove={(i) => setProgression((p) => p.filter((_, j) => j !== i))}
-              onReorder={(from, to) =>
+              onClear={() => {
+                haltPlayback();
+                setProgression([]);
+              }}
+              onRemove={(i) => {
+                haltPlayback();
+                setProgression((p) => p.filter((_, j) => j !== i));
+              }}
+              onReorder={(from, to) => {
+                haltPlayback();
                 setProgression((p) => {
                   const next = [...p];
                   const [moved] = next.splice(from, 1);
                   next.splice(to, 0, moved);
                   return next;
-                })
-              }
+                });
+              }}
             />
           </section>
         </main>
+
+        <footer className="mt-10 border-t border-slate-800 pt-4 text-xs text-slate-400">
+          Build{" "}
+          <span data-testid="build-commit" className="font-mono text-slate-300">
+            {__BUILD_SHORT_COMMIT__}
+          </span>
+        </footer>
       </div>
     </div>
   );

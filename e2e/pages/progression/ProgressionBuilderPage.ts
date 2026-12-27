@@ -66,4 +66,9 @@ export class ProgressionBuilderPage extends BasePage {
   async removeChord(index: number) {
     await this.progressionChord(index).click();
   }
+
+  async moveChord(index: number, direction: "left" | "right") {
+    await this.progressionChord(index).focus();
+    await this.progressionChord(index).press(direction === "left" ? "ArrowLeft" : "ArrowRight");
+  }
 }

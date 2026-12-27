@@ -72,4 +72,25 @@ test.describe("Progression builder", () => {
       await expect(progression.emptyMessage).toBeVisible();
     });
   });
+
+  test("arrow keys reorder a progression chip", async ({ healablePage, testData }) => {
+    const circle = new CircleOfFifthsPage(healablePage);
+    const palette = new ChordPalettePage(healablePage);
+    const progression = new ProgressionBuilderPage(healablePage);
+
+    await test.step("Open the app and load the pop preset", async () => {
+      await circle.navigate();
+      await palette.loadPreset(testData.progression.popPresetTestId);
+    });
+
+    await test.step("Move the second chord left with the keyboard", async () => {
+      await progression.moveChord(1, "left");
+      expect(await progression.progressionNames()).toEqual(["G", "C", "Am", "F"]);
+    });
+
+    await test.step("A second arrow press keeps moving the focused chip", async () => {
+      await healablePage.page.keyboard.press("ArrowRight");
+      expect(await progression.progressionNames()).toEqual(["C", "G", "Am", "F"]);
+    });
+  });
 });
