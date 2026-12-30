@@ -19,7 +19,7 @@ export default function ChordPalette({ chords, mode, suggestedDegrees, onChordCl
             type="button"
             data-testid={`chord-card-${chord.degree}`}
             data-suggested={suggested ? "true" : "false"}
-            aria-label={`${suggested ? "Suggested next chord: " : ""}Add ${chord.name}, ${chord.roman}, ${fn}`}
+            aria-label={`${chord.roman} ${chord.name} ${chord.noteNames.join(" ")} ${fn}. Add to progression${suggested ? ". Suggested next chord" : ""}`}
             onClick={() => onChordClick(chord)}
             className={`min-h-24 rounded-xl border p-3 text-left transition-colors hover:border-indigo-400 active:bg-slate-800 lg:px-2 ${
               lastOnMobile ? "col-span-2 sm:col-span-1" : ""
