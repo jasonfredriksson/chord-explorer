@@ -54,4 +54,5 @@ export class ChordPalettePage extends BasePage {
         accessible: (card.getAttribute("aria-label") || "").trim().split(/\s+/).join(" "),
       })),
     );
+  }
 }
