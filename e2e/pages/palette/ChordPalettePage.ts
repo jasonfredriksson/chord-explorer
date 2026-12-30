@@ -46,4 +46,12 @@ export class ChordPalettePage extends BasePage {
   async loadPreset(testId: string) {
     await this.presetButton(testId).click();
   }
+
+  async cardLabels(): Promise<{ visible: string; accessible: string }[]> {
+    return this.chordCards().evaluateAll((cards) =>
+      cards.map((card) => ({
+        visible: (card.textContent || "").trim().split(/\s+/).join(" "),
+        accessible: (card.getAttribute("aria-label") || "").trim().split(/\s+/).join(" "),
+      })),
+    );
 }
