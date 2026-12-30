@@ -3,6 +3,11 @@ import { HealablePage } from "playwright-self-healing";
 import { BasePage } from "../base/BasePage";
 
 export class CircleOfFifthsPage extends BasePage {
+
+  meta(selector: string) {
+    return this.page.locator(selector);
+  }
+
   constructor(healablePage: HealablePage) {
     super(healablePage);
   }
