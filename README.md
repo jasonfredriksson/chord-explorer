@@ -101,3 +101,6 @@ The footer **Build** id is the short commit of the running app.
 ## Social metadata
 
 The page publishes Open Graph title, description, URL, and image tags so link previews show the Chord Explorer screenshot. Chord palette buttons include the roman numeral, chord name, notes, and function in their accessible name.
+
+## Accessibility
+Each chord card's accessible name begins with the visible roman numeral, chord name, notes, and harmonic function (WCAG 2.5.3). Run the Playwright test e2e/tests/chord-accessible-names.spec.ts to check this.

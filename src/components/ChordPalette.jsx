@@ -30,8 +30,11 @@ export default function ChordPalette({ chords, mode, suggestedDegrees, onChordCl
             }`}
           >
             <div className="text-xs font-medium text-slate-300">{chord.roman}</div>
+            {' '}
             <div className="text-lg font-bold tracking-tight text-white">{chord.name}</div>
+            {' '}
             <div className="mt-0.5 text-xs leading-snug text-slate-300">{chord.noteNames.join(" ")}</div>
+            {' '}
             <div className={`mt-0.5 text-[11px] font-medium leading-tight ${FN_COLORS[fn]}`}>{fn}</div>
           </button>
         );
